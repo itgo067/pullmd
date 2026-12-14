@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>PullMD · Hilfe / Help</title>
+  <title>PullMD · 帮助 / Help</title>
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="theme-color" content="#0e1016">
@@ -198,8 +198,11 @@
     .download-btn:active { transform:scale(0.97); }
 
     /* i18n visibility */
-    body[data-lang="de"] [lang="en"] { display:none; }
-    body[data-lang="en"] [lang="de"] { display:none; }
+    body[data-lang="zh"] [lang="de"] { display:none; }
+    /* LazyCat fallback: in zh mode show the English text unless a zh translation sits next to it. */
+    body[data-lang="zh"] [lang="zh"] ~ [lang="en"] { display:none; }
+    body[data-lang="de"] [lang="zh"], body[data-lang="de"] [lang="en"] { display:none; }
+    body[data-lang="en"] [lang="zh"], body[data-lang="en"] [lang="de"] { display:none; }
 
     /* Footer */
     .foot {
@@ -215,7 +218,7 @@
     }
   </style>
 </head>
-<body data-theme="dark" data-lang="de">
+<body data-theme="dark" data-lang="zh">
   <script>
     // Pre-paint: theme + lang from localStorage / system
     (function () {
@@ -224,7 +227,7 @@
         document.body.setAttribute('data-theme', t);
         document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'paper' ? '#f6f3ee' : '#0e1016');
         var l = localStorage.getItem('pullmd-lang');
-        if (l !== 'de' && l !== 'en') l = (navigator.language || 'en').toLowerCase().indexOf('de') === 0 ? 'de' : 'en';
+        if (l !== 'zh' && l !== 'de' && l !== 'en') l = 'zh';
         document.body.setAttribute('data-lang', l);
         document.documentElement.lang = l;
       } catch (e) {}
@@ -233,9 +236,10 @@
 
   <div class="container">
     <header class="brand">
-      <a href="/" class="brand-mark" title="zurück zu PullMD / back to PullMD">
+      <a href="/" class="brand-mark" title="返回 PullMD / back to PullMD">
         <img src="icon-192.png" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'M',style:'display:inline-flex;align-items:center;justify-content:center;width:1.75rem;height:1.75rem;border-radius:6px;background:var(--accent);color:var(--accent-fg);font-weight:700;font-size:0.95rem;'}))">
         <span class="wordmark"><span class="accent">Pull</span>MD</span>
+        <span class="sub" lang="zh">帮助</span>
         <span class="sub" lang="de">Hilfe</span>
         <span class="sub" lang="en">Help</span>
       </a>
@@ -245,22 +249,33 @@
           <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         </button>
         <button id="lang-btn" class="lang-btn" type="button" title="Language"><span id="lang-label">EN</span></button>
-        <a href="/" class="icon-btn" title="zurück / back">
+        <a href="/" class="icon-btn" title="返回 / back">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
         </a>
       </span>
     </header>
 
+    <h1 lang="zh">PullMD 帮助</h1>
     <h1 lang="de">PullMD Hilfe</h1>
     <h1 lang="en">PullMD Help</h1>
 
+    <p class="lede" lang="zh">这页说明 PullMD 能做什么、缓存如何工作，以及如何把它接入 Claude Code 或其他 AI Agent。</p>
     <p class="lede" lang="de">Diese Seite erklärt, was PullMD macht, wie der Cache funktioniert und wie du den Service in Claude Code oder anderen KI-Agenten einrichtest.</p>
     <p class="lede" lang="en">This page explains what PullMD does, how the cache works, and how to wire it into Claude Code or any other AI agent.</p>
 
     <nav class="toc">
       <div class="toc-label">
-        <span lang="de">Inhalt</span><span lang="en">Contents</span>
+        <span lang="zh">目录</span><span lang="de">Inhalt</span><span lang="en">Contents</span>
       </div>
+      <ul lang="zh">
+        <li><a href="#what">PullMD 能做什么?</a></li>
+        <li><a href="#cache">缓存与 TTL</a></li>
+        <li><a href="#agent">接入 AI Agent</a></li>
+        <li><a href="#api">API 参数</a></li>
+        <li><a href="#share">分享链接</a></li>
+        <li><a href="#frontmatter">Frontmatter</a></li>
+        <li><a href="#clients">客户端识别</a></li>
+      </ul>
       <ul lang="de">
         <li><a href="#whats-new">Neu in v3</a></li>
         <li><a href="#what">Was macht PullMD?</a></li>
@@ -400,18 +415,23 @@
 
     <!-- ===================================================== -->
     <section id="cache">
-      <h2><span lang="de">Cache & TTL</span><span lang="en">Cache & TTL</span><span class="kicker">SQLite</span></h2>
+      <h2><span lang="zh">缓存与 TTL</span><span lang="de">Cache & TTL</span><span lang="en">Cache & TTL</span><span class="kicker">SQLite</span></h2>
+      <p lang="zh">每次抓取都会写入 SQLite 数据库。这里有两个重要时间：</p>
       <p lang="de">Jeder Pull wird in einer SQLite-Datenbank gespeichert. Zwei Zeitspannen sind wichtig:</p>
       <p lang="en">Every pull is stored in a SQLite database. Two timeouts matter:</p>
       <table class="table">
         <thead>
           <tr>
+            <th lang="zh">项目</th><th lang="zh">值</th><th lang="zh">什么时候重置?</th>
             <th lang="de">Was</th><th lang="de">Wert</th><th lang="de">Wann zurücksetzen?</th>
             <th lang="en">What</th><th lang="en">Value</th><th lang="en">When does it reset?</th>
           </tr>
         </thead>
         <tbody>
           <tr>
+            <td lang="zh"><strong>重新抓取</strong>来源</td>
+            <td lang="zh"><code>1 小时</code></td>
+            <td lang="zh">每次成功抓取同一个 URL 都会重置，无论来自 <code>/api?url=...</code> 还是 <code>/s/:id</code>。</td>
             <td lang="de"><strong>Re-Fetch</strong> von der Quelle</td>
             <td lang="de"><code>1 Stunde</code></td>
             <td lang="de">Bei jedem erfolgreichen Pull derselben URL — egal ob über <code>/api?url=…</code> oder über <code>/s/:id</code>.</td>
@@ -420,6 +440,9 @@
             <td lang="en">On every successful pull of the same URL — regardless of whether it came through <code>/api?url=…</code> or <code>/s/:id</code>.</td>
           </tr>
           <tr>
+            <td lang="zh"><strong>分享链接生命周期</strong></td>
+            <td lang="zh"><code>90 天</code></td>
+            <td lang="zh">每次重新抓取都会续期。<code>/s/:id</code> 在缓存超过 1 小时后也会触发重新抓取，因此同样会续期。</td>
             <td lang="de"><strong>Share-Link-Lebensdauer</strong></td>
             <td lang="de"><code>90 Tage</code> (Standard)</td>
             <td lang="de">Bei jedem Re-Fetch (=> Cache schreibt). Auch <code>/s/:id</code>-Aufrufe verlängern, da sie nach 1 h einen Re-Fetch auslösen (außer bei PDF-OCR-Konvertierungen und gespeicherten Uploads). Einstellbar über <code>PULLMD_CACHE_RETENTION_DAYS</code>; <code>0</code> = unbegrenzt.</td>
@@ -430,8 +453,15 @@
         </tbody>
       </table>
 
+      <h3 lang="zh"><code>/s/:id</code> 如何工作</h3>
       <h3 lang="de">So funktioniert <code>/s/:id</code></h3>
       <h3 lang="en">How <code>/s/:id</code> behaves</h3>
+      <ul class="doc-list" lang="zh">
+        <li>缓存小于 1 小时：立即返回已保存版本。</li>
+        <li>缓存达到或超过 1 小时：重新抓取来源，写回缓存，再返回新的 Markdown。</li>
+        <li>来源不可访问时：返回最后保存的快照。</li>
+        <li>超过 90 天没有重新抓取：下一次写入时会清理该记录，分享链接返回 404。</li>
+      </ul>
       <ul class="doc-list" lang="de">
         <li>Cache &lt; 1 h alt → liefert die gespeicherte Version sofort.</li>
         <li>Cache ≥ 1 h alt → ruft die Quelle frisch ab, schreibt zurück, liefert das neue Markdown.</li>
@@ -447,18 +477,22 @@
         <li>PDF OCR conversions and stored uploads → always the stored version, never a new fetch (see <a href="#share">Share links</a>).</li>
       </ul>
 
+      <h3 lang="zh">提示：把 Subreddit 当作实时订阅源</h3>
       <h3 lang="de">Tipp: Subreddit als Live-Feed</h3>
       <h3 lang="en">Tip: subreddit as a live feed</h3>
+      <p lang="zh">先抓取一次 Subreddit 列表链接，记住分享 ID，之后只访问 <code>/s/:id</code>。每过一小时，下一次访问会触发新的抓取；分享 ID 保持不变，内容会自动更新。很适合需要固定端点且内容定期更新的 AI Agent。</p>
       <p lang="de">Pull einmal einen Subreddit-Listing-Link, merke dir die Share-ID — und ruf danach nur noch <code>/s/:id</code> auf. Nach jeder Stunde löst der nächste Aufruf einen frischen Fetch aus, die Share-ID bleibt stabil, der Inhalt aktualisiert sich. Praktisch für KI-Agenten, die einen festen Endpoint mit regelmäßig aktuellem Inhalt brauchen.</p>
       <p lang="en">Pull a subreddit-listing URL once, remember the share ID — and from then on only call <code>/s/:id</code>. After each hour the next request triggers a fresh fetch, the share ID stays stable, and the content updates. Handy for AI agents that need a fixed endpoint with regularly refreshed content.</p>
     </section>
 
     <!-- ===================================================== -->
     <section id="agent">
-      <h2><span lang="de">In KI-Agenten einrichten</span><span lang="en">Set up in AI agents</span><span class="kicker">setup</span></h2>
+      <h2><span lang="zh">接入 AI Agent</span><span lang="de">In KI-Agenten einrichten</span><span lang="en">Set up in AI agents</span><span class="kicker">setup</span></h2>
 
+      <h3 lang="zh">方式 1 - 通用：粘贴提示词</h3>
       <h3 lang="de">Option 1 — Universal: Prompt einfügen</h3>
       <h3 lang="en">Option 1 — Universal: paste a prompt</h3>
+      <p lang="zh">适用于任何聊天式 Agent。复制下面的内容，作为系统提示词或自定义指令粘贴进去：</p>
       <p lang="de">Funktioniert in <em>jedem</em> Chat-Agent (ChatGPT, Claude.ai, Gemini, Perplexity, …). Kopiere den Block, füge ihn als System- oder Custom-Instruction ein:</p>
       <p lang="en">Works in <em>any</em> chat-style agent (ChatGPT, Claude.ai, Gemini, Perplexity, …). Copy the block, paste it as a system or custom instruction:</p>
 
@@ -466,7 +500,7 @@
         <div class="copybox-header">
           <span class="copybox-label">prompt · drop-in</span>
           <button class="copybox-btn" data-copy="agent-prompt">
-            <span lang="de">Kopieren</span><span lang="en">Copy</span>
+            <span lang="zh">复制</span><span lang="de">Kopieren</span><span lang="en">Copy</span>
           </button>
         </div>
         <pre id="agent-prompt">When you need to read a web page, fetch it via PullMD instead of your
@@ -487,7 +521,7 @@ Returns clean Markdown (text/markdown). Optional query params:
   query=&lt;text&gt;          got a specific question? pass it and get back only
                         the matching sections (70-95% fewer tokens)
   max_tokens=N          budget for query= (default 600, 64-20000)
-  lang=de|en            language for the comments section header
+  lang=zh|de|en         language for the comments section header
 
 Response headers worth checking:
   X-Source       reddit | hackernews | cloudflare | readability |
@@ -507,8 +541,10 @@ need specific information rather than the whole document, pass your
 question as query= and get back just the relevant sections.</pre>
       </div>
 
+      <h3 lang="zh">方式 2 - Claude Code Skill</h3>
       <h3 lang="de">Option 2 — Claude Code Skill</h3>
       <h3 lang="en">Option 2 — Claude Code skill</h3>
+      <p lang="zh">Claude Code 可以使用现成的 Skill，自动把 <code>WebFetch</code> 通过 PullMD 读取，并保留兜底逻辑。下载 zip 后解压到 <code>~/.claude/skills/</code>：</p>
       <p lang="de">Für Claude Code gibt es eine fertige Skill, die <code>WebFetch</code> automatisch durch PullMD ersetzt (mit Fallback). Lade sie als Zip und entpacke nach <code>~/.claude/skills/</code>:</p>
       <p lang="en">For Claude Code there's a ready-made skill that automatically routes <code>WebFetch</code> through PullMD (with fallback). Download the zip and unpack into <code>~/.claude/skills/</code>:</p>
 
@@ -521,7 +557,7 @@ question as query= and get back just the relevant sections.</pre>
         <div class="copybox-header">
           <span class="copybox-label">install · shell</span>
           <button class="copybox-btn" data-copy="install-shell">
-            <span lang="de">Kopieren</span><span lang="en">Copy</span>
+            <span lang="zh">复制</span><span lang="de">Kopieren</span><span lang="en">Copy</span>
           </button>
         </div>
         <pre id="install-shell">curl -O __PULLMD_URL__/pullmd.zip
@@ -538,15 +574,23 @@ unzip pullmd.zip -d ~/.claude/skills/
       <p lang="de">PullMD läuft als <strong>remote MCP-Server</strong> unter <code>__PULLMD_URL__/mcp</code> (Streamable-HTTP-Transport, stateless). Tools: <code>read_url</code>, <code>get_share</code>, <code>list_recent</code>, dazu <code>get_image</code>, wenn die Instanz PDF-Abbildungen ablegt (<code>PULLMD_IMAGE_HOSTING</code>). Server-seitige Updates erreichen automatisch alle Clients - keine lokale Installation nötig. Ist eine Anmeldung aktiv, listet <code>list_recent</code> nur die eigenen Konversionen.</p>
       <p lang="en">PullMD runs as a <strong>remote MCP server</strong> at <code>__PULLMD_URL__/mcp</code> (Streamable-HTTP transport, stateless). Tools: <code>read_url</code>, <code>get_share</code>, <code>list_recent</code>, plus <code>get_image</code> when the instance stores PDF figures (<code>PULLMD_IMAGE_HOSTING</code>). Server-side updates reach every client automatically - no local install needed. With sign-in enabled, <code>list_recent</code> lists only your own conversions.</p>
 
+      <p class="muted" lang="zh"><strong>Claude Code</strong> - 粘贴这段提示，让 Claude 自己安装：</p>
       <p class="muted" lang="de"><strong>Claude Code</strong> — Prompt einfügen, Claude installiert es selbst:</p>
       <p class="muted" lang="en"><strong>Claude Code</strong> — paste this prompt and Claude will install it for you:</p>
       <div class="copybox">
         <div class="copybox-header">
           <span class="copybox-label">prompt · claude code</span>
           <button class="copybox-btn" data-copy="mcp-prompt">
-            <span lang="de">Kopieren</span><span lang="en">Copy</span>
+            <span lang="zh">复制</span><span lang="de">Kopieren</span><span lang="en">Copy</span>
           </button>
         </div>
+        <pre id="mcp-prompt-zh" lang="zh">在 Claude Code 中安装 PullMD MCP 服务（User scope）：
+- 名称：pullmd
+- 传输：http
+- URL：__PULLMD_URL__/mcp
+
+执行：claude mcp add --transport http pullmd __PULLMD_URL__/mcp
+然后用 claude mcp list 验证。</pre>
         <pre id="mcp-prompt-de" lang="de">Installiere den PullMD MCP-Server in Claude Code (User-Scope):
 - Name: pullmd
 - Transport: http
@@ -563,25 +607,27 @@ Run: claude mcp add --transport http pullmd __PULLMD_URL__/mcp
 Then: claude mcp list to verify.</pre>
       </div>
 
+      <p class="muted" lang="zh"><strong>Claude Code</strong> - 直接在终端执行：</p>
       <p class="muted" lang="de"><strong>Claude Code</strong> — direkt im Terminal:</p>
       <p class="muted" lang="en"><strong>Claude Code</strong> — directly in the terminal:</p>
       <div class="copybox">
         <div class="copybox-header">
           <span class="copybox-label">claude code · cli</span>
           <button class="copybox-btn" data-copy="mcp-cc">
-            <span lang="de">Kopieren</span><span lang="en">Copy</span>
+            <span lang="zh">复制</span><span lang="de">Kopieren</span><span lang="en">Copy</span>
           </button>
         </div>
         <pre id="mcp-cc">claude mcp add --transport http pullmd __PULLMD_URL__/mcp</pre>
       </div>
 
+      <p class="muted" lang="zh"><strong>Claude Desktop</strong> / <strong>Cursor</strong> / 其他客户端 - JSON 配置：</p>
       <p class="muted" lang="de"><strong>Claude Desktop</strong> / <strong>Cursor</strong> / andere — JSON-Konfig:</p>
       <p class="muted" lang="en"><strong>Claude Desktop</strong> / <strong>Cursor</strong> / others — JSON config:</p>
       <div class="copybox">
         <div class="copybox-header">
           <span class="copybox-label">mcp config snippet</span>
           <button class="copybox-btn" data-copy="mcp-json">
-            <span lang="de">Kopieren</span><span lang="en">Copy</span>
+            <span lang="zh">复制</span><span lang="de">Kopieren</span><span lang="en">Copy</span>
           </button>
         </div>
         <pre id="mcp-json">{
@@ -692,18 +738,22 @@ Then: claude mcp list to verify.</pre>
 
     <!-- ===================================================== -->
     <section id="api">
-      <h2><span lang="de">API-Parameter</span><span lang="en">API parameters</span><span class="kicker">GET /api</span></h2>
+      <h2><span lang="zh">API 参数</span><span lang="de">API-Parameter</span><span lang="en">API parameters</span><span class="kicker">GET /api</span></h2>
       <table class="table">
         <thead>
           <tr>
             <th>Param</th>
+            <th lang="zh">默认值</th><th lang="zh">说明</th>
             <th lang="de">Default</th><th lang="de">Beschreibung</th>
             <th lang="en">Default</th><th lang="en">Description</th>
           </tr>
         </thead>
         <tbody>
           <tr><td><code>url</code></td><td>—</td>
+            <td lang="zh">必填。任意公开 URL。</td>
+            <td lang="de">—</td>
             <td lang="de">Pflicht. Beliebige öffentliche URL.</td>
+            <td lang="en">—</td>
             <td lang="en">Required. Any public URL.</td>
           </tr>
           <tr><td><code>comments</code></td><td><code>true</code></td>
@@ -719,15 +769,24 @@ Then: claude mcp list to verify.</pre>
             <td lang="en">Optional cap on top-level comments. Reddit returns about 200 comments per request; anything missing is noted below the comments.</td>
           </tr>
           <tr><td><code>frontmatter</code></td><td><code>false</code></td>
+            <td lang="zh">在内容前添加 YAML 元数据块。</td>
+            <td lang="de"><code>false</code></td>
             <td lang="de">YAML-Frontmatter mit Metadaten voranstellen.</td>
+            <td lang="en"><code>false</code></td>
             <td lang="en">Prepend YAML frontmatter with metadata.</td>
           </tr>
           <tr><td><code>format</code></td><td><code>md</code></td>
+            <td lang="zh"><code>text</code> 会去掉 Markdown 格式并返回纯文本；<code>json</code> 返回结构化数据和元数据。</td>
+            <td lang="de"><code>md</code></td>
             <td lang="de"><code>text</code> = Markdown-Formatierung entfernen, Plaintext zurückgeben. <code>json</code> = strukturiert mit Metadaten.</td>
+            <td lang="en"><code>md</code></td>
             <td lang="en"><code>text</code> = strip Markdown, return plain text. <code>json</code> = structured with metadata.</td>
           </tr>
           <tr><td><code>nocache</code></td><td><code>false</code></td>
+            <td lang="zh">绕过 1 小时缓存，总是重新抓取。</td>
+            <td lang="de"><code>false</code></td>
             <td lang="de">1-h-Cache umgehen, immer frisch holen.</td>
+            <td lang="en"><code>false</code></td>
             <td lang="en">Bypass the 1-hour cache, always refetch.</td>
           </tr>
           <tr><td><code>render</code></td><td>auto</td>
@@ -1058,14 +1117,15 @@ Then: claude mcp list to verify.</pre>
 
     <!-- ===================================================== -->
     <section id="frontmatter">
-      <h2><span lang="de">Frontmatter</span><span lang="en">Frontmatter</span><span class="kicker">YAML</span></h2>
+      <h2><span lang="zh">Frontmatter</span><span lang="de">Frontmatter</span><span lang="en">Frontmatter</span><span class="kicker">YAML</span></h2>
+      <p lang="zh">使用 <code>?frontmatter=true</code> 时，会在内容前添加 YAML 元数据块，空字段会被省略：</p>
       <p lang="de">Mit <code>?frontmatter=true</code> wird vor dem Inhalt ein YAML-Block mit Metadaten eingefügt. Felder mit leerem Wert werden weggelassen:</p>
       <p lang="en">With <code>?frontmatter=true</code> a YAML metadata block is prepended to the content. Empty fields are omitted:</p>
       <div class="copybox">
         <div class="copybox-header">
           <span class="copybox-label">example</span>
           <button class="copybox-btn" data-copy="fm-example">
-            <span lang="de">Kopieren</span><span lang="en">Copy</span>
+            <span lang="zh">复制</span><span lang="de">Kopieren</span><span lang="en">Copy</span>
           </button>
         </div>
         <pre id="fm-example">---
@@ -1208,9 +1268,16 @@ docker compose exec -u app pullmd node scripts/admin.js reset-password someone@e
 
     <!-- ===================================================== -->
     <section id="clients">
-      <h2><span lang="de">Client-Erkennung</span><span lang="en">Client detection</span><span class="kicker">history</span></h2>
+      <h2><span lang="zh">客户端识别</span><span lang="de">Client-Erkennung</span><span lang="en">Client detection</span><span class="kicker">history</span></h2>
+      <p lang="zh">历史记录中的每个条目都会显示客户端标记，方便判断抓取来自哪里：</p>
       <p lang="de">Jeder Eintrag in der History kriegt ein Client-Badge — daran sieht man, woher der Pull kam:</p>
       <p lang="en">Every history entry gets a client badge so you can see where the pull originated:</p>
+      <ul class="doc-list" lang="zh">
+        <li><strong>Browser</strong> - 普通浏览器标签页中的 Web UI。</li>
+        <li><strong>PWA</strong> - 已安装的 Progressive Web App。</li>
+        <li><strong>Claude</strong> - User-Agent 中包含 "Claude"。</li>
+        <li><strong>API</strong> - 其他来源，例如 curl、脚本或 MCP 包装器。</li>
+      </ul>
       <ul class="doc-list" lang="de">
         <li><strong>Browser</strong> — normale Web-UI im Browser-Tab.</li>
         <li><strong>PWA</strong> — installierte Progressive Web App (Standalone-Mode, Android/iOS/Desktop).</li>
@@ -1226,6 +1293,7 @@ docker compose exec -u app pullmd node scripts/admin.js reset-password someone@e
     </section>
 
     <div class="foot" role="contentinfo">
+      <span lang="zh">PullMD · self-hosted · <a href="/">返回应用</a></span>
       <span lang="de">PullMD · self-hosted · <a href="/">zurück zur App</a></span>
       <span lang="en">PullMD · self-hosted · <a href="/">back to app</a></span>
       <span class="foot-credit">
@@ -1253,11 +1321,12 @@ docker compose exec -u app pullmd node scripts/admin.js reset-password someone@e
     // ---- Lang toggle ----
     function syncLangLabel() {
       var cur = document.body.getAttribute('data-lang');
-      document.getElementById('lang-label').textContent = cur === 'de' ? 'EN' : 'DE';
+      document.getElementById('lang-label').textContent = cur === 'zh' ? 'EN' : (cur === 'en' ? 'DE' : '中');
     }
     syncLangLabel();
     document.getElementById('lang-btn').addEventListener('click', function () {
-      var next = document.body.getAttribute('data-lang') === 'de' ? 'en' : 'de';
+      var cur = document.body.getAttribute('data-lang');
+      var next = cur === 'zh' ? 'en' : (cur === 'en' ? 'de' : 'zh');
       document.body.setAttribute('data-lang', next);
       document.documentElement.lang = next;
       try { localStorage.setItem('pullmd-lang', next); } catch (e) {}
@@ -1272,7 +1341,7 @@ docker compose exec -u app pullmd node scripts/admin.js reset-password someone@e
         // matches, try `${id}-${currentLang}`.
         var src = document.getElementById(id);
         if (!src) {
-          var lang = document.body.getAttribute('data-lang') || 'de';
+          var lang = document.body.getAttribute('data-lang') || 'zh';
           src = document.getElementById(id + '-' + lang);
         }
         if (!src) return;
@@ -1282,7 +1351,7 @@ docker compose exec -u app pullmd node scripts/admin.js reset-password someone@e
           var spans = btn.querySelectorAll('span');
           spans.forEach(function (s) {
             s.dataset._orig = s.textContent;
-            s.textContent = s.lang === 'de' ? 'Kopiert!' : 'Copied!';
+            s.textContent = s.lang === 'zh' ? '已复制!' : (s.lang === 'de' ? 'Kopiert!' : 'Copied!');
           });
           setTimeout(function () {
             btn.classList.remove('copied');
@@ -1296,3 +1365,28 @@ docker compose exec -u app pullmd node scripts/admin.js reset-password someone@e
   </script>
 </body>
 </html>
+      <ul class="doc-list" lang="zh">
+        <li><strong>Reddit</strong> - 专用的帖子、评论和 Subreddit 列表提取流程，评论深度和数量可配置。</li>
+        <li><strong>Cloudflare Markdown</strong> - 如果来源原生支持 <code>Accept: text/markdown</code>，会直接使用它，输出最干净。</li>
+        <li><strong>Readability + Turndown</strong> - 其他网页的兜底路径：Mozilla Readability 提取正文，Turndown 转为 Markdown。</li>
+      </ul>
+      <ul class="doc-list" lang="zh">
+        <li>缓存小于 1 小时：立即返回已保存版本。</li>
+        <li>缓存达到或超过 1 小时：重新抓取来源，写回缓存，再返回新的 Markdown。</li>
+        <li>来源不可访问：返回最后保存的快照，不会让分享链接直接失效。</li>
+        <li>超过 90 天没有重新抓取：下一次写入时会清理该记录，分享链接返回 404。</li>
+      </ul>
+      <ul class="doc-list" lang="zh">
+        <li><code>GET /s/:id</code> 返回 Markdown，Content-Type 为 <code>text/markdown</code>。</li>
+        <li>如果记录小于 1 小时，直接从缓存返回；否则重新抓取来源并写回缓存。</li>
+        <li>ID 保持稳定，重新抓取只更新内容和 <code>created_at</code>，不会改变 <code>share_id</code>。</li>
+        <li>因此分享链接也可以作为实时端点，AI Agent 可以固定访问它来获取更新后的 Markdown。</li>
+        <li>没有重新抓取时最长保留 90 天；但每次超过 1 小时的 <code>/s/:id</code> 访问都会续期。</li>
+        <li>如果来源不可访问，会返回最后一次快照。</li>
+      </ul>
+      <ul class="doc-list" lang="zh">
+        <li><strong>Browser</strong> - 普通浏览器标签页中的 Web UI。</li>
+        <li><strong>PWA</strong> - 已安装的 Progressive Web App。</li>
+        <li><strong>Claude</strong> - User-Agent 中包含 "Claude"。</li>
+        <li><strong>API</strong> - 其他来源，例如 curl、脚本或 MCP 包装器。</li>
+      </ul>

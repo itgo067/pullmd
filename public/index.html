@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -1271,7 +1271,11 @@
        i18n: hide non-active language anywhere we use the
        parallel-lang pattern (matches help.html convention)
        ========================================================= */
-    body[data-lang="de"] .auth-warning [lang="en"] { display: none; }
+    body[data-lang="zh"] .auth-warning [lang="de"],
+    body[data-lang="zh"] .auth-warning [lang="en"],
+    body[data-lang="de"] .auth-warning [lang="zh"],
+    body[data-lang="de"] .auth-warning [lang="en"],
+    body[data-lang="en"] .auth-warning [lang="zh"],
     body[data-lang="en"] .auth-warning [lang="de"] { display: none; }
     body[data-lang="de"] .remote-images-bar [lang="en"] { display: none; }
     body[data-lang="en"] .remote-images-bar [lang="de"] { display: none; }
@@ -1329,7 +1333,7 @@
     }
   </style>
 </head>
-<body data-theme="dark" data-lang="de">
+<body data-theme="dark" data-lang="zh">
   <div id="drop-overlay" aria-hidden="true"><div class="drop-box" data-i18n="drop.hint">Datei hier ablegen</div></div>
   <script>
     // Inline pre-paint: apply persisted/system theme + lang before first render
@@ -1339,13 +1343,14 @@
         var t = stored || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'paper' : 'dark');
         document.body.setAttribute('data-theme', t);
         var l = localStorage.getItem('pullmd-lang');
-        if (l !== 'de' && l !== 'en') l = (navigator.language || 'en').toLowerCase().indexOf('de') === 0 ? 'de' : 'en';
+        if (l !== 'zh' && l !== 'de' && l !== 'en') l = 'zh';
         document.body.setAttribute('data-lang', l);
       } catch (e) {}
     })();
   </script>
 
   <div id="auth-warning-banner" class="auth-warning" hidden>
+    <span lang="zh">认证当前处于关闭状态。你的 <code>PULLMD_AUTH_TOKEN</code> 在 v2 中不再保护此实例。请设置 <code>PULLMD_AUTH_MODE=single-admin</code> 并配置 <code>PULLMD_ADMIN_EMAIL</code> + <code>PULLMD_ADMIN_PASSWORD</code> 来恢复认证。参见 <a href="https://github.com/AeternaLabsHQ/pullmd/blob/main/MIGRATION.md">MIGRATION.md</a>。</span>
     <span lang="de">⚠️ Die Authentifizierung ist derzeit deaktiviert. Dein <code>PULLMD_AUTH_TOKEN</code> schützt diese Instanz in v2 nicht mehr. Setze <code>PULLMD_AUTH_MODE=single-admin</code> und konfiguriere <code>PULLMD_ADMIN_EMAIL</code> + <code>PULLMD_ADMIN_PASSWORD</code>, um die Authentifizierung wiederherzustellen. Siehe <a href="https://github.com/AeternaLabsHQ/pullmd/blob/main/MIGRATION.md">MIGRATION.md</a>.</span>
     <span lang="en">⚠️ Authentication is currently disabled. Your <code>PULLMD_AUTH_TOKEN</code> no longer protects this instance in v2. Set <code>PULLMD_AUTH_MODE=single-admin</code> and configure <code>PULLMD_ADMIN_EMAIL</code> + <code>PULLMD_ADMIN_PASSWORD</code> to restore authentication. See <a href="https://github.com/AeternaLabsHQ/pullmd/blob/main/MIGRATION.md">MIGRATION.md</a>.</span>
   </div>
@@ -1359,13 +1364,13 @@
       </a>
       <span class="brand-meta" id="status-meta" data-status="checking" data-i18n-attr="title" data-i18n-attr-key="status.title">
         <span class="dot" aria-hidden="true"></span>
-        <span id="status-label" data-i18n="status.checking">prüfe…</span>
+        <span id="status-label" data-i18n="status.checking">检查中...</span>
         <button id="theme-toggle" class="theme-toggle" type="button" data-i18n-attr="title aria-label" data-i18n-attr-key="theme.toggle">
           <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>
           <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
         </button>
         <button id="lang-toggle" class="lang-toggle" type="button" data-i18n-attr="title aria-label" data-i18n-attr-key="lang.toggle">
-          <span id="lang-label">DE</span>
+          <span id="lang-label">EN</span>
         </button>
         <a href="/help" class="theme-toggle" data-i18n-attr="title aria-label" data-i18n-attr-key="help.toggle" style="text-decoration:none;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
@@ -1402,12 +1407,12 @@
           <label class="toggle-label">
             <input type="checkbox" id="comments-toggle" checked>
             <span class="toggle-track"></span>
-            <span data-i18n="toggle.comments">Kommentare</span>
+            <span data-i18n="toggle.comments">评论</span>
           </label>
           <label class="toggle-label">
             <input type="checkbox" id="frontmatter-toggle">
             <span class="toggle-track"></span>
-            <span data-i18n="toggle.frontmatter">Frontmatter</span>
+            <span data-i18n="toggle.frontmatter">元数据</span>
           </label>
           <label class="toggle-label" id="ocr-label" style="display:none;">
             <input type="checkbox" id="ocr-toggle">
@@ -1594,8 +1599,8 @@
         </div>
       </div>
       <div id="remote-images-bar" class="remote-images-bar" hidden>
-        <span class="remote-images-text"><span lang="de">Externe Bilder in diesem Dokument wurden nicht geladen.</span><span lang="en">Remote images in this document were not loaded.</span></span>
-        <button type="button" id="remote-images-load"><span lang="de">Bilder laden</span><span lang="en">Load images</span></button>
+        <span class="remote-images-text"><span lang="zh">此文档中的外部图片未加载。</span><span lang="de">Externe Bilder in diesem Dokument wurden nicht geladen.</span><span lang="en">Remote images in this document were not loaded.</span></span>
+        <button type="button" id="remote-images-load"><span lang="zh">加载图片</span><span lang="de">Bilder laden</span><span lang="en">Load images</span></button>
       </div>
       <pre id="result"></pre>
       <div id="result-rendered" class="hidden"></div>
@@ -1616,8 +1621,8 @@
 
     <div id="history-section" style="display:none;">
       <div class="section-head">
-        <h2 data-i18n="section.recent">Letzte Abrufe</h2>
-        <a href="#" id="archive-link" class="archive-back" data-i18n="archive.link">Archiv →</a>
+        <h2 data-i18n="section.recent">最近抓取</h2>
+        <a href="#" id="archive-link" class="archive-back" data-i18n="archive.link">归档 →</a>
       </div>
       <div id="history-list" class="history-card"></div>
       <div id="stats-footer" class="stats" style="display:none;"></div>
@@ -1625,15 +1630,15 @@
 
     <div id="archive-view" class="archive-view">
       <div class="archive-header">
-        <a href="#" id="archive-back" class="archive-back" data-i18n="archive.back">← Zurück</a>
+        <a href="#" id="archive-back" class="archive-back" data-i18n="archive.back">← 返回</a>
         <span id="archive-count" class="archive-count"></span>
       </div>
       <div id="archive-list"></div>
       <div class="archive-actions">
-        <button id="archive-more" class="archive-more" style="display:none;" data-i18n="archive.more">Mehr laden</button>
+        <button id="archive-more" class="archive-more" style="display:none;" data-i18n="archive.more">加载更多</button>
       </div>
       <div class="archive-actions">
-        <button id="archive-delete-all" class="archive-delete-all" data-i18n="archive.deleteAll">Alles löschen</button>
+        <button id="archive-delete-all" class="archive-delete-all" data-i18n="archive.deleteAll">全部删除</button>
       </div>
     </div>
 
@@ -1719,10 +1724,56 @@
       document.documentElement.dataset.isAdmin = me ? (me.is_admin ? '1' : '0') : 'unknown';
     })();
 
-    // ---- i18n: DE/EN, default from navigator.language, persisted override ----
+    // ---- i18n: zh/DE/EN, default Chinese, persisted override ----
     (function () {
       var KEY = 'pullmd-lang';
       var I18N = {
+        zh: {
+          'hero.h1':           '输入 URL，输出 Markdown。',
+          'hero.p':            '抓取任意网页并转换成干净的 Markdown，支持 Reddit 评论和可选 Frontmatter。',
+          'toggle.comments':   '评论',
+          'toggle.frontmatter':'元数据',
+          'toggle.depth':      '深度',
+          'btn.pull':          '抓取',
+          'loading':           '正在加载页面...',
+          'share':             '分享',
+          'copy':              '复制',
+          'copied':            '已复制!',
+          'hint':              '粘贴 URL，然后按',
+          'section.recent':    '最近抓取',
+          'archive.link':      '归档 →',
+          'archive.back':      '← 返回',
+          'archive.more':      '加载更多',
+          'archive.deleteAll': '全部删除',
+          'archive.confirmDeleteAll': '删除所有条目?',
+          'archive.delete':    '删除',
+          'archive.entries':   '{n} 个条目',
+          'stat.entries':      '条目',
+          'stat.entries.expiring': '{n} 个即将过期',
+          'stat.requests7d':   '7 天请求',
+          'stat.cacheHits':    '缓存命中 {pct}%',
+          'stat.dbSize':       '数据库大小',
+          'stat.ttl':          'TTL',
+          'stat.days':         '{n} 天',
+          'status.fetching':   '正在加载页面...',
+          'status.extracting': '正在提取内容 ({source})...',
+          'status.rendering':  '页面由 JavaScript 渲染，正在用浏览器重试...',
+          'status.title':      'API 状态',
+          'status.online':     '在线',
+          'status.offline':    '离线',
+          'status.checking':   '检查中...',
+          'status.apiError':   'API {code}',
+          'theme.toggle':      '切换主题',
+          'lang.toggle':       '切换语言',
+          'help.toggle':       '帮助',
+          'err.unknown':       '未知错误 ({code})',
+          'err.empty':         '服务器返回为空。',
+          'err.network':       '网络错误: 无法连接服务器。',
+          'badge.chars':       '{n} 字符',
+          'badge.charsK':      '{n}k 字符',
+          'badge.comments':    '{shown}/{total} 条评论',
+          'locale':            'zh-CN',
+        },
         de: {
           'hero.h1':           'Alles rein, Markdown raus.',
           'hero.p':            'Webseiten, Dokumente, Bilder, Audio und YouTube — sauber konvertiert zu Markdown. Per URL oder Upload, für Menschen und KI-Agenten.',
@@ -1944,10 +1995,9 @@
       function detectLang() {
         try {
           var stored = localStorage.getItem(KEY);
-          if (stored === 'de' || stored === 'en') return stored;
+          if (stored === 'zh' || stored === 'de' || stored === 'en') return stored;
         } catch (e) {}
-        var nav = (navigator.language || 'en').toLowerCase();
-        return nav.indexOf('de') === 0 ? 'de' : 'en';
+        return 'zh';
       }
 
       var current = detectLang();
@@ -1959,7 +2009,7 @@
         });
       }
       function t(key, vars) {
-        var dict = I18N[current] || I18N.en;
+        var dict = I18N[current] || I18N.zh;
         var s = dict[key];
         if (s == null) s = (I18N.en[key] != null ? I18N.en[key] : key);
         return format(s, vars);
@@ -1985,13 +2035,13 @@
         });
         // Lang toggle label always shows the *target* language
         var label = document.getElementById('lang-label');
-        if (label) label.textContent = current === 'de' ? 'EN' : 'DE';
+        if (label) label.textContent = current === 'zh' ? 'EN' : (current === 'en' ? 'DE' : '中');
         // Notify listeners that lang changed (re-render dynamic UI)
         window.dispatchEvent(new CustomEvent('langchange', { detail: { lang: current } }));
       }
 
       function setLang(lang) {
-        if (lang !== 'de' && lang !== 'en') return;
+        if (lang !== 'zh' && lang !== 'de' && lang !== 'en') return;
         current = lang;
         try { localStorage.setItem(KEY, lang); } catch (e) {}
         applyLang();
@@ -2007,7 +2057,7 @@
         applyLang();
         var btn = document.getElementById('lang-toggle');
         if (btn) btn.addEventListener('click', function () {
-          setLang(current === 'de' ? 'en' : 'de');
+          setLang(current === 'zh' ? 'en' : (current === 'en' ? 'de' : 'zh'));
         });
       });
     })();
@@ -2052,7 +2102,7 @@
       'use strict';
 
       var t = function (k, v) { return (window.PullMD && window.PullMD.t) ? window.PullMD.t(k, v) : k; };
-      var getLang = function () { return (window.PullMD && window.PullMD.getLang) ? window.PullMD.getLang() : 'de'; };
+      var getLang = function () { return (window.PullMD && window.PullMD.getLang) ? window.PullMD.getLang() : 'zh'; };
 
       // Detect installed PWA / standalone mode (Android, Desktop, iOS)
       const isStandalone =
@@ -2456,9 +2506,11 @@
           sourceBadge.style.display = 'none';
         }
 
-        var commentsMatch = rawBody.match(/## (?:Kommentare|Comments) \((\d+) (?:von|of) (\d+)\)/);
+        var commentsMatch = rawBody.match(/## (?:Kommentare|Comments) \((\d+) (?:von|of) (\d+)\)/) || rawBody.match(/## 评论（(\d+) \/ (\d+)）/);
         if (commentsMatch) {
-          commentsBadge.textContent = t('badge.comments', { shown: commentsMatch[1], total: commentsMatch[2] });
+          var shown = commentsMatch[1] || commentsMatch[3] || commentsMatch[5];
+          var total = commentsMatch[2] || commentsMatch[4] || commentsMatch[6];
+          commentsBadge.textContent = t('badge.comments', { shown, total });
           commentsBadge.style.display = 'inline-block';
         } else {
           commentsBadge.style.display = 'none';

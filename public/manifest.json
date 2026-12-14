@@ -1,7 +1,7 @@
 {
   "name": "PullMD",
   "short_name": "PullMD",
-  "description": "Alles als Markdown extrahieren — Webseiten, Dokumente, Bilder, Audio, YouTube",
+  "description": "将网页、文档、图片、音频、YouTube 提取为 Markdown",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#1a1a2e",
