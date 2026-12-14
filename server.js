@@ -196,6 +196,18 @@ export function parseCommentDepth(value) {
   return Number.isInteger(n) && n >= 1 ? n : 3;
 }
 
+function readDefaultLangEnv() {
+  return process.env.PULLMD_DEFAULT_LANG === 'zh' ||
+    process.env.PULLMD_DEFAULT_LANG === 'de' ||
+    process.env.PULLMD_DEFAULT_LANG === 'en'
+    ? process.env.PULLMD_DEFAULT_LANG
+    : 'zh';
+}
+
+function normalizeLang(lang) {
+  return lang === 'de' || lang === 'en' || lang === 'zh' ? lang : readDefaultLangEnv();
+}
+
 export function createApp(overrides = {}) {
   const app = express();
   // First middleware, so static files, auth pages, OAuth routes and error
@@ -515,7 +527,7 @@ export function createApp(overrides = {}) {
   app.get('/api', gate, async (req, res) => {
     const { url, comments, comment_depth, comment_limit, format, nocache, frontmatter, lang, render, extractor, yt_timecodes, yt_chunk, pdf, pdf_images, query, max_tokens, images } = req.query;
     const wantFrontmatter = frontmatter === 'true' || frontmatter === '1';
-    const reqLang = lang === 'en' ? 'en' : 'de';
+    const reqLang = normalizeLang(lang);
     const validExtractor = (extractor === 'readability' || extractor === 'trafilatura' || extractor === 'playwright')
       ? extractor : undefined;
     const validYtTimecodes = (yt_timecodes === 'links' || yt_timecodes === 'plain' || yt_timecodes === 'none') ? yt_timecodes : undefined;
@@ -572,7 +584,9 @@ export function createApp(overrides = {}) {
       const cached = cache.get(url);
       if (cached) {
         const structuredCached = isRedditUrl(url) || isHnUrl(url);
-        const hasComments = cached.markdown.includes('\n## Kommentare') || cached.markdown.includes('\n## Comments');
+        const hasComments = cached.markdown.includes('\n## Kommentare') ||
+          cached.markdown.includes('\n## Comments') ||
+          cached.markdown.includes('\n## 评论');
         if ((!structuredCached || !wantComments || hasComments) && !cachedRowLacksImages(url, cached, imagesMode)) {
           // A row cached with comments serves a request without them too (#98 follow-up).
           const baseMd = structuredCached && !wantComments ? stripCommentsSection(cached.markdown) : cached.markdown;
@@ -1159,7 +1173,7 @@ export function createApp(overrides = {}) {
       // Hosted figures need a stored row to hang their asset rows on.
       pdfImages: parsePdfImages(pdf_images, imageHostingOn && storeJob),
       userId: req.user?.id ?? null,
-      lang: lang === 'en' ? 'en' : 'de',
+      lang: normalizeLang(lang),
       client: detectClient(req.headers['user-agent'], req.headers['x-client-mode'] || req.query.client_mode),
       llmAllowed: llmBudget.forRequest(req),
     };
@@ -1238,7 +1252,7 @@ export function createApp(overrides = {}) {
   app.get('/api/stream', gate, async (req, res) => {
     const { url, comments, comment_depth, comment_limit, frontmatter, lang, nocache, render, extractor, yt_timecodes, yt_chunk, pdf, pdf_images, images } = req.query;
     const wantFrontmatter = frontmatter === 'true' || frontmatter === '1';
-    const reqLang = lang === 'en' ? 'en' : 'de';
+    const reqLang = normalizeLang(lang);
     const validExtractor = (extractor === 'readability' || extractor === 'trafilatura' || extractor === 'playwright')
       ? extractor : undefined;
     const validYtTimecodes = (yt_timecodes === 'links' || yt_timecodes === 'plain' || yt_timecodes === 'none') ? yt_timecodes : undefined;
@@ -1293,7 +1307,9 @@ export function createApp(overrides = {}) {
         const cached = cache.get(url);
         if (cached) {
           const structuredCached = isRedditUrl(url) || isHnUrl(url);
-          const hasComments = cached.markdown.includes('\n## Kommentare') || cached.markdown.includes('\n## Comments');
+          const hasComments = cached.markdown.includes('\n## Kommentare') ||
+          cached.markdown.includes('\n## Comments') ||
+          cached.markdown.includes('\n## 评论');
           if ((!structuredCached || !wantComments || hasComments) && !cachedRowLacksImages(url, cached, imagesMode)) {
             emit('fetching', { url, cached: true });
             // A row cached with comments serves a request without them too (#98 follow-up).
