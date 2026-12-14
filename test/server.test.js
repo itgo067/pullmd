@@ -259,7 +259,7 @@ describe('GET /api - web URLs', () => {
     const app = createApp({
       extractPost: async () => {
         callCount++;
-        return '# Reddit Post\n\nbody\n\n## Kommentare\n\n- one';
+        return '# Reddit Post\n\nbody\n\n## 评论（1 / 1）\n\n- one';
       },
       cache,
     });

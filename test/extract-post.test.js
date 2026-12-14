@@ -109,7 +109,7 @@ describe('extractPost', () => {
       const result = await extractPost('https://www.reddit.com/r/javascript/comments/abc123/test/', { comments: false });
       assert.ok(result.includes('# Test Post'));
       assert.ok(result.includes('Post body text.'));
-      assert.ok(!result.includes('Kommentare'));
+      assert.ok(!result.includes('评论'));
     } finally {
       global.fetch = originalFetch;
     }
@@ -127,10 +127,11 @@ describe('extractPost', () => {
         comments: true,
         commentDepth: 3,
         commentLimit: 15,
+        lang: 'zh',
       });
       assert.ok(result.includes('# Test Post'));
       assert.ok(result.includes('---'));
-      assert.ok(result.includes('Kommentare'));
+      assert.ok(result.includes('评论'));
       assert.ok(result.includes('Nice!'));
     } finally {
       global.fetch = originalFetch;

@@ -13,12 +13,18 @@ function bothLangs(html, dePattern, enPattern) {
   assert.match(html, new RegExp(`<span lang="en"[^>]*>[^<]*${enPattern}`), `expected EN span: ${enPattern}`);
 }
 
+function zhLang(html, zhPattern) {
+  assert.match(html, new RegExp(`<span lang="zh"[^>]*>[^<]*${zhPattern}`), `expected zh span: ${zhPattern}`);
+}
+
 describe('auth-pages: parallel lang spans', () => {
   it('login page contains both DE and EN spans for every label', () => {
     const html = loginPage({ signupOpen: true });
     // Page uses the parallel-lang i18n pattern from help.html.
-    assert.match(html, /body\[data-lang="de"\] \[lang="en"\] \{ display: none/);
-    assert.match(html, /body\[data-lang="en"\] \[lang="de"\] \{ display: none/);
+    assert.match(html, /body\[data-lang="zh"\] \[lang="de"\]/);
+    assert.match(html, /body\[data-lang="de"\] \[lang="zh"\]/);
+    assert.match(html, /body\[data-lang="en"\] \[lang="de"\]/);
+    zhLang(html, '登录 PullMD');
     bothLangs(html, 'PullMD anmelden', 'Sign in to PullMD');
     bothLangs(html, 'E-Mail', 'Email');
     bothLangs(html, 'Passwort', 'Password');
@@ -31,6 +37,7 @@ describe('auth-pages: parallel lang spans', () => {
 
   it('login page error key renders both DE and EN error text', () => {
     const html = loginPage({ error: 'wrong_credentials' });
+    assert.match(html, /邮箱或密码错误/);
     assert.match(html, /Falsche E-Mail oder falsches Passwort/);
     assert.match(html, /Wrong email or password/);
   });
@@ -42,6 +49,7 @@ describe('auth-pages: parallel lang spans', () => {
 
   it('signup page contains both DE and EN spans for every label', () => {
     const html = signupPage({});
+    zhLang(html, '创建 PullMD 账号');
     bothLangs(html, 'PullMD-Konto erstellen', 'Create your PullMD account');
     bothLangs(html, 'Passwort \\(mindestens 8 Zeichen\\)', 'Password \\(min 8 chars\\)');
     bothLangs(html, 'Passwort bestätigen', 'Confirm password');
@@ -57,6 +65,7 @@ describe('auth-pages: parallel lang spans', () => {
       ['create_failed', /Konto konnte nicht angelegt werden/, /Could not create account/],
     ]) {
       const html = signupPage({ error: key });
+      assert.match(html, /<span lang="zh">/);
       assert.match(html, dePat, `DE for ${key}`);
       assert.match(html, enPat, `EN for ${key}`);
     }
@@ -67,6 +76,7 @@ describe('auth-pages: parallel lang spans', () => {
       user: { email: 'admin@x.y', is_admin: true },
       keys: [],
     });
+    zhLang(html, '设置');
     bothLangs(html, 'Einstellungen', 'Settings');
     bothLangs(html, 'Angemeldet als', 'Signed in as');
     bothLangs(html, 'Zurück zu PullMD', 'Back to PullMD');
@@ -81,8 +91,10 @@ describe('auth-pages: parallel lang spans', () => {
       user: { email: 'u@x.y', is_admin: false },
       keys: [{ id: 1, key_prefix: 'pmd_aaaaaaaa', label: 'k', created_at: '2026-01-01', last_used_at: null }],
     });
+    zhLang(html, '撤销');
     bothLangs(html, 'Widerrufen', 'Revoke');
     // Confirm string should be translated, stored as data-attrs read by JS.
+    assert.match(html, /data-confirm-zh="[^"]*撤销/);
     assert.match(html, /data-confirm-de="[^"]*widerrufen/);
     assert.match(html, /data-confirm-en="[^"]*Revoke/);
   });
@@ -93,6 +105,7 @@ describe('auth-pages: parallel lang spans', () => {
       keys: [],
       newKey: 'pmd_TESTKEY',
     });
+    assert.match(html, /请立即保存这个密钥/);
     assert.match(html, /Speichere diesen Schlüssel jetzt/);
     assert.match(html, /Save this key now/);
     assert.match(html, /pmd_TESTKEY/);
@@ -102,6 +115,7 @@ describe('auth-pages: parallel lang spans', () => {
 describe('auth-pages: login env-var hint (single-admin mode)', () => {
   it('renders the env-var hint in both languages when mode is single-admin', () => {
     const html = loginPage({ mode: 'single-admin' });
+    assert.match(html, /<span lang="zh">[^<]*PULLMD_ADMIN_EMAIL/);
     assert.match(html, /<span lang="de">[^<]*PULLMD_ADMIN_EMAIL/);
     assert.match(html, /<span lang="en">[^<]*PULLMD_ADMIN_EMAIL/);
     assert.match(html, /PULLMD_ADMIN_PASSWORD/);
@@ -139,6 +153,7 @@ describe('PWA index.html: misconfig banner DOM', () => {
   });
 
   it('contains both DE and EN span versions of the banner copy', () => {
+    assert.match(html, /<span lang="zh">[^<]*认证当前处于关闭状态/);
     assert.match(html, /<span lang="de">[^<]*Authentifizierung ist derzeit deaktiviert/);
     assert.match(html, /<span lang="en">[^<]*Authentication is currently disabled/);
   });
@@ -146,9 +161,11 @@ describe('PWA index.html: misconfig banner DOM', () => {
   it('mentions PULLMD_AUTH_MODE / single-admin / MIGRATION.md in both spans', () => {
     const deBlock = html.match(/<span lang="de">[\s\S]*?MIGRATION\.md[\s\S]*?<\/span>/);
     const enBlock = html.match(/<span lang="en">[\s\S]*?MIGRATION\.md[\s\S]*?<\/span>/);
+    const zhBlock = html.match(/<span lang="zh">[\s\S]*?MIGRATION\.md[\s\S]*?<\/span>/);
+    assert.ok(zhBlock, 'zh banner span must contain MIGRATION.md link');
     assert.ok(deBlock, 'DE banner span must contain MIGRATION.md link');
     assert.ok(enBlock, 'EN banner span must contain MIGRATION.md link');
-    for (const block of [deBlock[0], enBlock[0]]) {
+    for (const block of [zhBlock[0], deBlock[0], enBlock[0]]) {
       assert.match(block, /PULLMD_AUTH_MODE=single-admin/);
       assert.match(block, /PULLMD_ADMIN_EMAIL/);
       assert.match(block, /PULLMD_ADMIN_PASSWORD/);
@@ -156,8 +173,9 @@ describe('PWA index.html: misconfig banner DOM', () => {
   });
 
   it('declares the parallel-lang CSS hide rule for the banner', () => {
-    assert.match(html, /body\[data-lang="de"\][^{]*\[lang="en"\]\s*\{\s*display:\s*none/);
-    assert.match(html, /body\[data-lang="en"\][^{]*\[lang="de"\]\s*\{\s*display:\s*none/);
+    assert.match(html, /body\[data-lang="zh"\][^{]*\[lang="de"\]/);
+    assert.match(html, /body\[data-lang="de"\][^{]*\[lang="zh"\]/);
+    assert.match(html, /body\[data-lang="en"\][^{]*\[lang="de"\]/);
   });
 
   it('toggles the banner via /api/config.authMisconfigured', () => {

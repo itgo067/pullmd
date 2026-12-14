@@ -23,9 +23,18 @@ describe('formatComments', () => {
     const tree = makeCommentTree([
       makeComment({ author: 'user1', score: 87, body: 'Great post!' }),
     ]);
-    const result = formatComments(tree, { totalComments: 100, limit: 15, depth: 3 });
-    assert.ok(result.includes('## Kommentare (1 von 100)'));
+    const result = formatComments(tree, { totalComments: 100, limit: 15, depth: 3, lang: 'zh' });
+    assert.ok(result.includes('## 评论（1 / 100）'));
     assert.ok(result.includes('**u/user1** [+87]: Great post!'));
+  });
+
+  it('emits German header when lang=de', () => {
+    const tree = makeCommentTree([
+      makeComment({ author: 'user1', score: 87, body: 'Great post!' }),
+    ]);
+    const result = formatComments(tree, { totalComments: 100, limit: 15, depth: 3, lang: 'de' });
+    assert.ok(result.includes('## Kommentare (1 von 100)'));
+    assert.ok(!result.includes('## 评论'));
   });
 
   it('emits English header when lang=en', () => {
