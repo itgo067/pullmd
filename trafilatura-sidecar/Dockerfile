@@ -1,4 +1,5 @@
-FROM python:3.12-slim
+ARG PYTHON_IMAGE=m.daocloud.io/docker.io/library/python:3.12-slim
+FROM ${PYTHON_IMAGE}
 
 LABEL org.opencontainers.image.title="PullMD Trafilatura sidecar"
 LABEL org.opencontainers.image.description="Trafilatura HTML-to-Markdown extractor sidecar for PullMD."
@@ -13,7 +14,10 @@ RUN useradd --create-home --shell /bin/bash app
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir \
+    -i https://pypi.tuna.tsinghua.edu.cn/simple \
+    --trusted-host pypi.tuna.tsinghua.edu.cn \
+    -r requirements.txt
 
 COPY app.py .
 

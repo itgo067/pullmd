@@ -9,16 +9,21 @@
 # machine's own platform. In the multi-arch CI build that keeps npm out of
 # QEMU, where it sporadically crashed with "Illegal instruction" and hung the
 # arm64 build until the job was cancelled.
-FROM --platform=$BUILDPLATFORM node:22-alpine AS builder
+# LazyCat: allow overriding the base image with a China mirror.
+ARG NODE_IMAGE=m.daocloud.io/docker.io/library/node:22-alpine
+FROM --platform=$BUILDPLATFORM ${NODE_IMAGE} AS builder
+
+RUN npm config set registry https://registry.npmmirror.com
 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts
+RUN npm ci --omit=dev --ignore-scripts --registry=https://registry.npmmirror.com
 
 
 # ---------- Stage 2: minimal runtime ----------
-FROM node:22-alpine
+ARG NODE_IMAGE=m.daocloud.io/docker.io/library/node:22-alpine
+FROM ${NODE_IMAGE}
 
 LABEL org.opencontainers.image.title="PullMD"
 LABEL org.opencontainers.image.description="Self-hosted URL-to-Markdown service with stable, refreshable share links."
@@ -31,7 +36,9 @@ LABEL org.opencontainers.image.vendor="Aeterna Labs"
 # Express prints stack traces in its error pages unless this is production.
 ENV NODE_ENV=production
 
-RUN addgroup -S app && adduser -S app -G app
+RUN npm config set registry https://registry.npmmirror.com \
+  && addgroup -S app \
+  && adduser -S app -G app
 
 WORKDIR /app
 

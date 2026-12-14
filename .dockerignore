@@ -1,5 +1,11 @@
+.git
+.vscode
+.lzc-cli-cache
 node_modules
 data
+release
+*.lpk
+npm-debug.log*
 .git
 docs
 website

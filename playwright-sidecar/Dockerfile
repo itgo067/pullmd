@@ -1,4 +1,5 @@
-FROM mcr.microsoft.com/playwright/python:v1.63.0-noble
+ARG PLAYWRIGHT_IMAGE=m.daocloud.io/mcr.microsoft.com/playwright/python:v1.63.0-noble
+FROM ${PLAYWRIGHT_IMAGE}
 
 LABEL org.opencontainers.image.title="PullMD Playwright sidecar"
 LABEL org.opencontainers.image.description="Headless Chromium renderer sidecar for PullMD — handles JavaScript-rendered pages."
@@ -13,7 +14,10 @@ RUN useradd --create-home --shell /bin/bash app
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir \
+    -i https://pypi.tuna.tsinghua.edu.cn/simple \
+    --trusted-host pypi.tuna.tsinghua.edu.cn \
+    -r requirements.txt
 
 COPY app.py ssrf.py ua_metadata.py .
 

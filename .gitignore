@@ -1,6 +1,8 @@
 node_modules/
 .env
 data/
+release/
+.lzc-cli-cache/
 
 # Internal / dev-only — never publish
 CLAUDE.md
